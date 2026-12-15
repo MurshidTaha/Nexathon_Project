@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseRank – Intelligent Personalized Recommendation Engine</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="PulseRank Home">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M3 13h4l3-8 4 14 3-6h4" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">PulseRank</div>
+            <div class="brand-sub">Personalized Relevance Engine</div>
+          </div>
+        </div>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <button class="nav-btn active" data-view="feed">
+            <span class="nav-dot"></span>Dashboard &amp; Feed
+          </button>
+          <button class="nav-btn" data-view="analytics">Analytics</button>
+          <button class="nav-btn" data-view="profile">Profile &amp; Preferences</button>
+          <button class="nav-btn" data-view="tests">Engine &amp; Tests</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <span class="storage-pill" id="storage-status" title="Local persistence status">LocalStorage Active</span>
+          <button class="btn btn-ghost btn-sm" id="btn-open-onboarding">Setup Wizard</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+      <!-- ==================== VIEW: DASHBOARD & FEED ==================== -->
+      <section id="view-feed" class="view-section active" aria-label="Dashboard and Personalized Feed">
+        <!-- Welcome & Profile Summary Banner -->
+        <div class="welcome-card">
+          <div class="welcome-left">
+            <div class="eyebrow">Real-Time Adaptive Ranking</div>
+            <h1 id="welcome-heading">Welcome back, Explorer</h1>
+            <p id="welcome-summary" class="welcome-desc">
+              Your feed is dynamically ranked across 67 posts using interest matching, tag affinity, freshness, and diversity-aware reranking.
+            </p>
+            <div class="welcome-chips" id="welcome-interest-chips"></div>
+          </div>
+          <div class="welcome-metrics">
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Avg Match</span>
+              <strong id="kpi-avg-match">--%</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Diversity Index</span>
+              <strong id="kpi-diversity">--%</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Interactions</span>
+              <strong id="kpi-interactions">0</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="mini-kpi-label">Saved</span>
+              <strong id="kpi-saved">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Adaptation Feedback Banner -->
+        <div id="adaptation-banner" class="adaptation-banner hidden" role="status" aria-live="polite">
+          <div class="adaptation-header">
+            <div class="adaptation-title-wrap">
+              <span class="pulse-indicator"></span>
+              <div>
+                <strong id="adaptation-title">Feed Adapted</strong>
+                <div id="adaptation-subtitle" class="adaptation-sub"></div>
+              </div>
+            </div>
+            <button class="btn-icon" id="btn-close-adaptation" aria-label="Dismiss adaptation notice">&times;</button>
+          </div>
+          <div id="adaptation-movers" class="adaptation-movers"></div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Primary Feed Column -->
+          <div class="feed-column">
+            <!-- Filter & Search Controls -->
+            <div class="feed-controls card">
+              <div class="controls-top">
+                <div class="search-wrap">
+                  <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                    <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <input type="search" id="feed-search" placeholder="Search posts, tags, or creators..." aria-label="Search posts" />
+                </div>
+
+                <div class="mode-select-wrap">
+                  <label for="quick-mode-select" class="sr-only">Ranking Mode</label>
+                  <select id="quick-mode-select" aria-label="Ranking Mode">
+                    <option value="balanced">Mode: Balanced</option>
+                    <option value="personalized">Mode: Hyper-Personalized</option>
+                    <option value="discover">Mode: Explore &amp; Discover</option>
+                    <option value="trending">Mode: Trending Pulse</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="category-strip" id="category-filter-strip" role="tablist" aria-label="Filter by category"></div>
+
+              <div id="active-filter-bar" class="active-filter-bar hidden">
+                <span id="active-filter-label"></span>
+                <button class="btn btn-ghost btn-xs" id="btn-clear-subfilter">Clear filter</button>
+              </div>
+            </div>
+
+            <!-- Feed List -->
+            <div id="feed-list" class="feed-list"></div>
+          </div>
+
+          <!-- Right Sidebar: Trending & Signals -->
+          <aside class="trending-sidebar" aria-label="Trending and Engine Signals">
+            <div class="card sidebar-card">
+              <div class="sidebar-card-head">
+                <h2>Trending Topics</h2>
+                <span class="badge badge-accent">Live</span>
+              </div>
+              <p class="sidebar-hint">Click any topic to filter or explore posts.</p>
+              <div id="trending-topics-list" class="trending-tags"></div>
+            </div>
+
+            <div class="card sidebar-card">
+              <div class="sidebar-card-head">
+                <h2>Trending Categories</h2>
+              </div>
+              <div id="trending-categories-list" class="ranked-list"></div>
+            </div>
+
+            <div class="card sidebar-card">
+              <div class="sidebar-card-head">
+                <h2>Popular Creators</h2>
+              </div>
+              <div id="popular-creators-list" class="ranked-list"></div>
+            </div>
+
+            <div class="card sidebar-card">
+              <div class="sidebar-card-head">
+                <h2>Active Signal Weights</h2>
+                <button class="btn btn-ghost btn-xs" id="btn-tune-weights">Tune</button>
+              </div>
+              <div id="sidebar-weights-list" class="weights-mini"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: ANALYTICS ==================== -->
+      <section id="view-analytics" class="view-section" aria-label="Personalization Analytics">
+        <div class="section-header">
+          <div>
+            <h1>Personalization Analytics</h1>
+            <p class="section-sub">Live metrics derived strictly from your real interactions and current recommendation state.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-back-to-feed">Back to Feed</button>
+        </div>
+
+        <div class="kpi-grid" id="analytics-kpis"></div>
+
+        <div class="analytics-grid">
+          <div class="card panel-card">
+            <h2>Category Preferences &amp; Affinity</h2>
+            <p class="panel-sub">Combines explicit profile categories with learned engagement signals.</p>
+            <div id="analytics-category-bars" class="bar-chart"></div>
+          </div>
+
+          <div class="card panel-card">
+            <h2>Top-15 Feed Distribution</h2>
+            <p class="panel-sub">Verifies diversity-aware reranking across your current top recommendations.</p>
+            <div id="analytics-distribution-bars" class="bar-chart"></div>
+          </div>
+
+          <div class="card panel-card">
+            <h2>Most Interesting Topics</h2>
+            <p class="panel-sub">Tags boosted or demoted by your Likes, Saves, Dislikes, and Skips.</p>
+            <div id="analytics-topics-cloud" class="topics-analytics"></div>
+          </div>
+
+          <div class="card panel-card">
+            <h2>Recent Activity Log</h2>
+            <p class="panel-sub">Chronological feed of interactions and engine weight updates.</p>
+            <div id="analytics-activity-log" class="activity-log"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: PROFILE & PREFERENCES ==================== -->
+      <section id="view-profile" class="view-section" aria-label="User Profile and Preferences">
+        <div class="section-header">
+          <div>
+            <h1>Profile &amp; Personalization Controls</h1>
+            <p class="section-sub">Update interests, categories, content formats, or tune recommendation engine weights anytime.</p>
+          </div>
+          <div class="header-btn-group">
+            <button class="btn btn-primary btn-sm" id="btn-save-profile">Save &amp; Refresh Feed</button>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <div class="card panel-card">
+            <h2>Identity &amp; Interests</h2>
+            <div class="form-group">
+              <label for="profile-name-input">Display Name</label>
+              <input type="text" id="profile-name-input" maxlength="40" placeholder="Enter your name" />
+            </div>
+
+            <div class="form-group">
+              <label for="custom-interest-input">Add Custom Interest Tag</label>
+              <div class="inline-input-row">
+                <input type="text" id="custom-interest-input" maxlength="30" placeholder="e.g., rust, fintech, space..." />
+                <button class="btn btn-secondary btn-sm" id="btn-add-custom-interest" type="button">Add</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Selected &amp; Curated Interests</label>
+              <div id="profile-interests-grid" class="chip-selector"></div>
+            </div>
+          </div>
+
+          <div class="card panel-card">
+            <h2>Categories &amp; Content Types</h2>
+            <div class="form-group">
+              <label>Preferred Categories</label>
+              <div id="profile-categories-grid" class="chip-selector"></div>
+            </div>
+
+            <div class="form-group">
+              <label>Preferred Content Types</label>
+              <div id="profile-types-grid" class="chip-selector"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="profile-mode-select">Recommendation Strategy Preset</label>
+              <select id="profile-mode-select">
+                <option value="balanced">Balanced (Relevance + Freshness + Diversity)</option>
+                <option value="personalized">Hyper-Personalized (Maximum Interest Focus)</option>
+                <option value="discover">Explore &amp; Discover (Broader Fresh Content)</option>
+                <option value="trending">Trending Pulse (Boosted Momentum, Interest-Safe)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card panel-card full-span">
+            <div class="panel-head-row">
+              <div>
+                <h2>Configurable Engine Weights &amp; Diversity</h2>
+                <p class="panel-sub">Weights auto-normalize to 100%. Popularity signals are bounded so they never override personal relevance.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btn-reset-weights" type="button">Reset Default Weights</button>
+            </div>
+
+            <div id="weight-sliders-grid" class="sliders-grid"></div>
+          </div>
+
+          <div class="card panel-card danger-card full-span">
+            <div>
+              <h2>Reset &amp; Cold-Start Testing</h2>
+              <p class="panel-sub">Clear learned interaction history or reset your entire profile to inspect cold-start behavior.</p>
+            </div>
+            <div class="danger-actions">
+              <button class="btn btn-secondary btn-sm" id="btn-reset-history" type="button">Reset Interaction History</button>
+              <button class="btn btn-danger btn-sm" id="btn-reset-all" type="button">Full Profile Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: ENGINE & TESTS ==================== -->
+      <section id="view-tests" class="view-section" aria-label="Recommendation Engine Diagnostics and Automated Tests">
+        <div class="section-header">
+          <div>
+            <h1>Recommendation Engine &amp; Automated Tests</h1>
+            <p class="section-sub">Verify deterministic ranking, adaptability, diversity, and edge-case resilience directly in the browser.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-run-tests">Run All Automated Tests</button>
+        </div>
+
+        <div class="engine-overview-grid">
+          <div class="card panel-card">
+            <h3>Deterministic Weighted Formula</h3>
+            <p class="panel-sub">
+              Every post is scored across 7 normalized <code>[0, 1]</code> signals: Interest Match, Category Preference, Tag Similarity, Interaction History, Freshness (96h decay), Trending, and Engagement.
+            </p>
+          </div>
+          <div class="card panel-card">
+            <h3>Anti-Popularity Safeguard</h3>
+            <p class="panel-sub">
+              Trending + Engagement combined are bounded to at most 35% of total weight when personalization preferences exist, guaranteeing relevance beats raw popularity.
+            </p>
+          </div>
+          <div class="card panel-card">
+            <h3>Diversity-Aware Reranker</h3>
+            <p class="panel-sub">
+              Applies capped consecutive-category and repeated-creator penalties plus mild unseen-category exploration, preserving strong relevance leads while eliminating monotonous feeds.
+            </p>
+          </div>
+        </div>
+
+        <div class="card panel-card">
+          <div class="panel-head-row">
+            <h2>Automated Test Suite Results</h2>
+            <div id="test-summary-badge" class="badge">Ready to run</div>
+          </div>
+          <div id="test-results-container" class="test-results-list">
+            <p class="empty-hint">Click "Run All Automated Tests" to execute all 16 deterministic verification suites.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== ONBOARDING MODAL ==================== -->
+  <div id="onboarding-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <div class="modal-card onboarding-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-accent">PulseRank Setup</span>
+          <h2 id="onboarding-title">Personalize Your Feed</h2>
+          <p class="modal-sub">Tell PulseRank what excites you. Everything runs locally and adapts as you interact.</p>
+        </div>
+        <button class="btn-icon" id="btn-close-onboarding" aria-label="Close onboarding">&times;</button>
+      </div>
+
+      <div class="onboarding-steps-bar">
+        <div class="step-pill active" data-step="1">1. Interests</div>
+        <div class="step-pill" data-step="2">2. Categories &amp; Formats</div>
+        <div class="step-pill" data-step="3">3. Strategy</div>
+      </div>
+
+      <div class="modal-body">
+        <div class="onboarding-pane active" data-pane="1">
+          <div class="form-group">
+            <label for="ob-name">Your Name</label>
+            <input type="text" id="ob-name" maxlength="40" placeholder="e.g., Alex" />
+          </div>
+          <label class="field-label">Select Interests (pick as many as you like)</label>
+          <div id="ob-interests-grid" class="chip-selector"></div>
+        </div>
+
+        <div class="onboarding-pane" data-pane="2">
+          <label class="field-label">Choose Preferred Categories</label>
+          <div id="ob-categories-grid" class="chip-selector"></div>
+          <label class="field-label mt-16">Preferred Content Types</label>
+          <div id="ob-types-grid" class="chip-selector"></div>
+        </div>
+
+        <div class="onboarding-pane" data-pane="3">
+          <label class="field-label">Select Recommendation Style</label>
+          <div class="strategy-cards" id="ob-strategy-cards">
+            <label class="strategy-option">
+              <input type="radio" name="ob-mode" value="balanced" checked />
+              <div>
+                <strong>Balanced (Recommended)</strong>
+                <span>Strong personalization with healthy category diversity and fresh picks.</span>
+              </div>
+            </label>
+            <label class="strategy-option">
+              <input type="radio" name="ob-mode" value="personalized" />
+              <div>
+                <strong>Hyper-Personalized</strong>
+                <span>Maximizes exact interest and tag similarity above all else.</span>
+              </div>
+            </label>
+            <label class="strategy-option">
+              <input type="radio" name="ob-mode" value="discover" />
+              <div>
+                <strong>Explore &amp; Discover</strong>
+                <span>Blends your tastes with fresh ideas from adjacent categories.</span>
+              </div>
+            </label>
+            <label class="strategy-option">
+              <input type="radio" name="ob-mode" value="trending" />
+              <div>
+                <strong>Trending Pulse</strong>
+                <span>Highlights fast-rising stories while keeping your interests in charge.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="btn-ob-skip" type="button">Skip (Cold-Start Mode)</button>
+        <div class="modal-footer-right">
+          <button class="btn btn-secondary btn-sm hidden" id="btn-ob-prev" type="button">Back</button>
+          <button class="btn btn-primary btn-sm" id="btn-ob-next" type="button">Next</button>
+          <button class="btn btn-primary btn-sm hidden" id="btn-ob-finish" type="button">Launch My Feed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== POST READER MODAL ==================== -->
+  <div id="post-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="modal-card post-reader-card">
+      <div class="modal-header">
+        <div class="pm-meta-top">
+          <span class="badge" id="pm-category"></span>
+          <span class="badge badge-muted" id="pm-type"></span>
+          <span class="score-pill" id="pm-score"></span>
+        </div>
+        <button class="btn-icon" id="btn-close-post-modal" aria-label="Close post reader">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h2 id="pm-title"></h2>
+        <div class="pm-creator" id="pm-creator"></div>
+        <p id="pm-description" class="pm-desc"></p>
+        <div id="pm-tags" class="post-tags"></div>
+
+        <div class="pm-explain-box">
+          <h3>Why PulseRank Recommended This</h3>
+          <ul id="pm-reasons" class="explain-list"></ul>
+          <div id="pm-breakdown" class="breakdown-bars"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="post-actions" id="pm-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./recommender.js"></script>
+  <script src="./tests.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
