@@ -1,44 +1,50 @@
----
-title: PulseRank – Intelligent Personalized Recommendation Engine
-emoji: ⚡
-colorFrom: indigo
-colorTo: cyan
-sdk: static
-app_file: index.html
-pinned: false
-license: mit
----
+# PulseRank
 
-# PulseRank – Intelligent Personalized Recommendation Engine
+PulseRank is a local-first reading workspace for developers and technology readers. It retrieves current Hacker News and DEV Community articles, ranks them using transparent interest and feedback signals, and gives you a persistent reading queue. No account, paid model, or backend is required.
 
-**NEXATHON 2026 Project** — A 100% client-side, deterministic, diversity-aware personalized recommendation engine built with **HTML5, CSS3, Vanilla JavaScript, JSON data, and Browser LocalStorage**.
+## What you can do
 
-## Key Features
+- Discover current stories with links to original publishers and discussions.
+- Tune ranking using topics, categories, preferred ranking style and variety.
+- Save articles, mark them completed, hide them, or restore hidden items.
+- Add personal links with notes and topics, even when the public feeds are unavailable.
+- Search and filter content, or sort by freshness and source-reported popularity.
+- Export a JSON workspace backup and restore it in another browser.
 
-- **Deterministic Weighted Ranking Engine (`recommender.js`)**: Scores every post across 7 normalized `[0, 1]` signals — Interest Match, Category Preference, Tag Similarity, Interaction History & Format, Content Freshness (96h exponential decay), Trending Signal, and Engagement Signal.
-- **Popularity Never Dominates Relevance**: Trending + Engagement combined are capped at ≤ 35% of total weight whenever personalization preferences exist, ensuring niche user interests decisively outrank irrelevant viral posts.
-- **Diversity-Aware Reranking**: Prevents consecutive category and creator repetition using capped progressive window penalties plus gentle exploration bonuses without sacrificing genuine relevance.
-- **Real-Time Adaptive Personalization**: `Like`, `Dislike`, `Save`, `Skip`, and `View` immediately update learned tag/category/creator/format affinities, recalculate scores, persist to `LocalStorage`, and display a live feed-diff banner showing exactly how rankings changed.
-- **Full Explainability**: Every card explains why it appeared and includes an expandable 7-signal breakdown.
-- **Cold-Start & Edge-Case Resilience**: Gracefully handles empty profiles, empty/null datasets, duplicate post IDs, missing fields, unknown categories, invalid interaction IDs, repeated likes/dislikes, and unavailable/corrupted `LocalStorage`.
-- **Automated Test Suite (`tests.js`)**: 16 deterministic test suites runnable directly inside the **Engine & Tests** tab (or via Node.js).
+Public source APIs return real content. The app caches successful results locally, preserves saved and completed articles across refreshes, and displays source failures explicitly. The recommendation score is a heuristic, not a measured probability or trained AI model. Data is stored in browser localStorage; clearing site data deletes the workspace unless you export a backup.
 
-## Project Structure
+## Run locally
 
-```text
-pulserank/
-├── index.html      # Application shell, dashboard, analytics, profile, tests, modals
-├── style.css       # Responsive dark-themed UI design system
-├── data.js         # 67 realistic posts across 10 categories & taxonomy
-├── recommender.js  # Deterministic weighted scorer, diversity reranker, trending & analytics
-├── app.js          # UI controller, real-time adaptation banner, safe LocalStorage sync
-├── tests.js        # 16 deterministic automated tests covering ranking & edge cases
-└── README.md       # Hugging Face Static Space configuration & docs
+From the repository root:
+
+```sh
+python -m http.server 8080
 ```
 
-## Deploying to Hugging Face Static Spaces
+Open http://localhost:8080. The root page redirects to the application in the pulserank directory.
 
-1. Create a new Space on [Hugging Face Spaces](https://huggingface.co/new-space).
-2. Choose **Static** as the Space SDK (HTML).
-3. Upload the contents of `pulserank/` (or push this repository with `index.html` and `README.md` at the root).
-4. Hugging Face will immediately serve `index.html` with zero build steps, backend servers, or API keys.
+## Verification
+
+```sh
+node pulserank/tests.js
+node --test pulserank/workspace.test.js
+```
+
+The engine suite covers ranking, personalization, diversity and interaction bounds. The workspace suite covers source normalization, URL safety, duplicates, saved/read lifecycle, cached refresh failure, search, preference handling, backup validation and mocked API response handling.
+
+## Architecture
+
+- feeds.js adapts public Hacker News Firebase and DEV Community responses, validates outbound URLs, assigns topic/category signals, and handles independent source failures.
+- recommender.js contains the existing deterministic scoring and diversity engine.
+- workspace.js implements the local reading state and persistence model.
+- app.js renders the responsive workspace, live source states and reading controls.
+- data.js contains historical test fixtures used only by the engine test suite.
+
+## Data sources
+
+- Hacker News API: https://github.com/HackerNews/API
+- DEV Community API: https://developers.forem.com/api/v0
+
+PulseRank links to source articles rather than republishing their full contents.
+
+Developed by MurshidTaha.

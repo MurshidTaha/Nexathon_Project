@@ -1,53 +1,23 @@
-
 ---
-title: PulseRank – Intelligent Personalized Recommendation Engine
-emoji: ⚡
-colorFrom: indigo
-colorTo: blue
+title: PulseRank – Reading Workspace
+emoji: 📚
+colorFrom: green
+colorTo: gray
 sdk: static
 app_file: index.html
 pinned: false
 license: mit
 ---
 
-# Nexathon 2026 – PulseRank
+# PulseRank
 
-**PulseRank** is an intelligent, real-time personalized social media recommendation engine built strictly with HTML5, CSS3, Vanilla JavaScript, JSON data, and Browser LocalStorage.
+A real, local-first technology reading inbox. Discover current stories from Hacker News and DEV Community, personalize the feed, maintain a reading queue, and export your workspace.
 
-The application analyzes user interests, preferences, and interactions to deliver relevant, personalized content recommendations. It dynamically adapts its ranking based on user feedback, identifies trending topics, and maintains content diversity.
+The app runs in the browser without a paid API, backend, or account. Existing reading data is cached locally so temporary source failures do not erase your saved articles.
 
-## Features
+See the [application documentation](pulserank/README.md) for usage, architecture and verification.
 
-- Personalized content recommendations
-- Interest-based ranking algorithm
-- Real-time preference adaptation
-- Like, dislike, skip, and save interactions
-- Trending topics detection
-- Diversity-aware content ranking
-- Explainable recommendation scores
-- Interactive analytics dashboard
-- Browser LocalStorage persistence
-- Responsive user interface
-
-## Technology Stack
-
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- JSON
-- Browser LocalStorage
-
-## Project Structure
-
-The complete application lives in the `pulserank/` directory and launches through the root `index.html` for Hugging Face Static Spaces deployment.
-
-See [`pulserank/README.md`](./pulserank/README.md) for architecture details and additional documentation.
-
-## Deployment
-
-Hosted on Hugging Face Spaces.
-
-**Project:** PulseRank  
-**Challenge:** NEXATHON 2026  
-**Developer:** MurshidTaha
-
+```sh
+node pulserank/tests.js
+node --test pulserank/workspace.test.js
+```
